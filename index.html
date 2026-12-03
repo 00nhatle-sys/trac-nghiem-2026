@@ -24,10 +24,19 @@ main{max-width:820px;margin:0 auto;padding:12px}
 .searchbox input:focus{border-color:#2196f3}
 .filters{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .filters select{flex:1;min-width:120px;font-size:15px;padding:10px;border:1.5px solid #cfd8dc;border-radius:10px;background:#fff}
-.topicbox{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.topicbox label{font-size:14px;border:1.5px solid #cfd8dc;border-radius:999px;padding:7px 12px;cursor:pointer;background:#fff}
-.topicbox label:has(input:checked){background:#e3f2fd;border-color:#1976d2;color:#1565c0;font-weight:600}
-.topicbox input{display:none}
+.topic-select{position:relative;margin-top:10px}
+.topic-btn{width:100%;font-size:15px;padding:11px 12px;border:1.5px solid #cfd8dc;border-radius:10px;background:#fff;text-align:left;cursor:pointer;font-family:inherit;color:#212529;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.topic-btn:focus{border-color:#2196f3;outline:none}
+.topic-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #cfd8dc;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:30;max-height:300px;overflow:auto;padding:6px}
+.topic-panel label{display:flex;align-items:center;gap:10px;font-size:15px;padding:11px 10px;border-radius:8px;cursor:pointer}
+.topic-panel label:active,.topic-panel label:hover{background:#f1f8fe}
+.topic-panel input{width:20px;height:20px;accent-color:#1976d2;flex-shrink:0}
+.topic-actions{display:flex;justify-content:flex-end;border-bottom:1px solid #eceff1;padding:4px 6px 8px;margin-bottom:4px}
+.topic-actions button{background:none;border:0;color:#1976d2;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;padding:4px 6px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tags:empty{margin-top:0}
+.tag{display:inline-flex;align-items:center;gap:7px;background:#e3f2fd;color:#1565c0;border-radius:999px;padding:5px 8px 5px 12px;font-size:13.5px;font-weight:600}
+.tag button{background:#bbdefb;border:0;color:#1565c0;width:20px;height:20px;border-radius:50%;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .switch{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px;cursor:pointer;user-select:none}
 .switch input{width:20px;height:20px;accent-color:#1976d2}
 .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 6px rgba(0,0,0,.07)}
@@ -80,7 +89,14 @@ nav.bottom .ic{display:block;font-size:20px;line-height:1;margin-bottom:3px}
         
         <select id="f-level"><option value="">Tất cả bậc</option></select>
       </div>
-      <div class="topicbox" id="f-topics"></div>
+      <div class="topic-select" id="topic-select">
+        <button type="button" class="topic-btn" id="topic-btn"><span id="topic-btn-text">Tất cả chuyên môn</span><span>▾</span></button>
+        <div class="topic-panel hidden" id="topic-panel">
+          <div class="topic-actions"><button type="button" id="topic-clear">Bỏ chọn tất cả</button></div>
+          <div id="f-topics"></div>
+        </div>
+      </div>
+      <div class="tags" id="topic-tags"></div>
       <label class="switch"><input type="checkbox" id="show-ans" checked> Hiện đáp án đúng</label>
     </div>
     <div class="count" id="result-count"></div>
@@ -95,6 +111,16 @@ nav.bottom .ic{display:block;font-size:20px;line-height:1;margin-bottom:3px}
           <option value="practice">Luyện tập — biết đúng/sai ngay</option>
           <option value="exam">Thi thử — chấm điểm khi nộp bài (1 phút/câu)</option>
         </select></div>
+      <div class="field"><label>Chuyên môn</label>
+        <div class="topic-select" style="margin-top:0">
+          <button type="button" class="topic-btn" id="quiz-topic-btn"><span id="quiz-topic-btn-text">Tất cả chuyên môn</span><span>▾</span></button>
+          <div class="topic-panel hidden" id="quiz-topic-panel">
+            <div class="topic-actions"><button type="button" id="quiz-topic-clear">Bỏ chọn tất cả</button></div>
+            <div id="quiz-topics"></div>
+          </div>
+        </div>
+        <div class="tags" id="quiz-topic-tags"></div>
+      </div>
       <div class="field"><label>Số câu</label>
         <select id="quiz-num">
           <option value="10">10 câu</option>
@@ -194,8 +220,13 @@ function fillFilters(){
   const levels=[...new Set(QUESTIONS.map(x=>x.level).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
   const checked=new Set([...document.querySelectorAll('#f-topics input:checked')].map(i=>i.value));
   const cl=$('f-level').value;
-  $('f-topics').innerHTML=topics.map(t=>`<label><input type="checkbox" value="${esc(t)}" ${checked.has(t)?'checked':''}>${esc(t)}</label>`).join('');
-  document.querySelectorAll('#f-topics input').forEach(i=>i.addEventListener('change',renderList));
+  $('f-topics').innerHTML=topics.map(t=>`<label><input type="checkbox" value="${esc(t)}" ${checked.has(t)?'checked':''}><span>${esc(t)}</span></label>`).join('');
+  document.querySelectorAll('#f-topics input').forEach(i=>i.addEventListener('change',()=>{updateTopicUI(); renderList();}));
+  updateTopicUI();
+  const qchecked=new Set(topicSel('quiz-topics'));
+  $('quiz-topics').innerHTML=topics.map(t=>`<label><input type="checkbox" value="${esc(t)}" ${qchecked.has(t)?'checked':''}><span>${esc(t)}</span></label>`).join('');
+  document.querySelectorAll('#quiz-topics input').forEach(i=>i.addEventListener('change',()=>updateTopicUIFor('quiz-topics','quiz-topic-btn-text','quiz-topic-tags')));
+  updateTopicUIFor('quiz-topics','quiz-topic-btn-text','quiz-topic-tags');
   $('f-level').innerHTML='<option value="">Tất cả bậc</option>'+levels.map(t=>`<option ${t===cl?'selected':''}>Bậc ${esc(t)}</option>`).join('');
   $('hdr-count').textContent = QUESTIONS.length+' câu hỏi'; if(window._applyDataInfo) window._applyDataInfo();
 }
@@ -237,7 +268,8 @@ $('tab-quiz').onclick=()=>switchTab(true);
 let quiz=null, timerId=null;
 function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
 $('btn-start').onclick=()=>{
-  let pool=filtered();
+  const qts=topicSel('quiz-topics');
+  let pool=QUESTIONS.filter(x=>!qts.length||qts.includes(x.topic));
   if($('quiz-wrongonly').checked) pool=pool.filter(x=>wrongIds.has(x.id));
   if(!pool.length){ toast('Không có câu nào theo bộ lọc hiện tại'); return; }
   pool=shuffle(pool);
@@ -313,6 +345,30 @@ function finishQuiz(timeout){
   quiz=null;
 }
 
+
+/* ---------- Select-check chuyên môn + tags (dùng chung Tra cứu & Luyện thi) ---------- */
+function topicSel(listId){ return [...document.querySelectorAll('#'+listId+' input:checked')].map(i=>i.value); }
+function selectedTopics(){ return topicSel('f-topics'); }
+function updateTopicUIFor(listId,btnTextId,tagsId){
+  const sel=topicSel(listId);
+  $(btnTextId).textContent = sel.length===0 ? 'Tất cả chuyên môn' : (sel.length===1 ? sel[0] : `Đã chọn ${sel.length} chuyên môn`);
+  $(tagsId).innerHTML = sel.map(t=>`<span class="tag">${esc(t)}<button type="button" data-tag="${esc(t)}" aria-label="Bỏ chọn">✕</button></span>`).join('');
+  $(tagsId).querySelectorAll('button[data-tag]').forEach(b=>b.onclick=()=>{
+    const inp=[...document.querySelectorAll('#'+listId+' input')].find(i=>i.value===b.dataset.tag);
+    if(inp) inp.checked=false;
+    updateTopicUIFor(listId,btnTextId,tagsId);
+    if(listId==='f-topics') renderList();
+  });
+}
+function updateTopicUI(){ updateTopicUIFor('f-topics','topic-btn-text','topic-tags'); }
+function wireTopicSelect(listId,btnId,panelId,clearId,btnTextId,tagsId,onChange){
+  $(btnId).addEventListener('click',e=>{ e.stopPropagation(); document.querySelectorAll('.topic-panel').forEach(p=>{ if(p.id!==panelId) p.classList.add('hidden'); }); $(panelId).classList.toggle('hidden'); });
+  $(panelId).addEventListener('click',e=>e.stopPropagation());
+  $(clearId).addEventListener('click',()=>{ document.querySelectorAll('#'+listId+' input:checked').forEach(i=>i.checked=false); updateTopicUIFor(listId,btnTextId,tagsId); if(onChange) onChange(); });
+}
+wireTopicSelect('f-topics','topic-btn','topic-panel','topic-clear','topic-btn-text','topic-tags',renderList);
+wireTopicSelect('quiz-topics','quiz-topic-btn','quiz-topic-panel','quiz-topic-clear','quiz-topic-btn-text','quiz-topic-tags',null);
+document.addEventListener('click',()=>document.querySelectorAll('.topic-panel').forEach(p=>p.classList.add('hidden')));
 /* ---------- Import Excel ---------- */
 function parseRows(rows){
   if(!rows.length) return [];
