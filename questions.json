@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "exportedAt": "2026-12-03T02:50:00.000Z",
+ "source": "Mau_tracnghiem.xlsx",
+ "total": 3,
+ "questions": [
+  {
+   "id": "413",
+   "topic": "KT lưới điện bậc",
+   "level": "7",
+   "q": "Thiết bị tự động đóng lại (ACR – Automatic Circuit Recloser) là",
+   "ans": 1,
+   "opts": [
+    "Máy cắt có kèm theo bộ điều khiển cho phép lập trình số lần đóng lặp đi lặp lại theo yêu cầu xác định trước. Đồng thời sẽ đo và lưu trữ các giá trị quan trọng như: công suất, điện áp, dòng điện, dòng ngắn mạch, thời điểm ngắt mạch, ... .",
+    "Đóng/cắt mạch tự động (theo điện áp và thời gian) để đưa các đường dây, trạm biến áp phân phối, bộ tụ bù ứng động, … vào lưới điện nhằm mục đích cải thiện điện áp, giảm tổn thất điện năng, đồng thời thuận lợi trong các phương thức kết nối điều khiển xa.",
+    "Hoạt động theo đúng chương trình được cài đặt ban đầu. Khi xuất hiện ngắn mạch (vĩnh cửu), Recloser cắt mạch, sau một khoảng thời gian t1 (cài đặt ban đầu) nó sẽ tự động đóng lại. Lúc này, nếu sự cố còn tồn tại, recloser sẽ tiếp tục mở mạch, sau thời gian t2 recloser sẽ tự động đóng mạch.",
+    "Tất cả các câu trên đều đúng."
+   ]
+  },
+  {
+   "id": "414",
+   "topic": "KT lưới điện bậc",
+   "level": "7",
+   "q": "Đối với Recloser, thông số dòng điện đóng định mức Iđóng.đm là",
+   "ans": 3,
+   "opts": [
+    "Dòng điện ngắn mạch ba pha hiệu dụng toàn phần lớn nhất mà máy cắt có thể cắt được, khi điện áp phục hồi giữa các pha bằng điện áp định mức, mà không làm hư hỏng máy cắt.",
+    "Dòng điện xung kích lớn nhất mà các phần tử của máy cắt có khả năng chịu được.",
+    "Dòng điện ngắn mạch ba pha hiệu dụng toàn phần lớn nhất hay biên độ dòng điện lớn nhất hay biên độ dòng điện xung kích lớn nhất, máy cắt có thể đóng vào, không làm cho các đầu tiếp xúc dính lại hay có những hư hỏng khác .",
+    "Dòng điện sự cố lớn nhất mà các phần tử của máy cắt có khả năng chịu được."
+   ]
+  },
+  {
+   "id": "415",
+   "topic": "KT lưới điện bậc",
+   "level": "7",
+   "q": "Trên màn hình tủ điều khiển của Recloser có trạng thái chức năng hiển thị các thông số sau:",
+   "ans": 4,
+   "opts": [
+    "Chỉ thị của trạng thái đóng cắt của Recloser.",
+    "Chế độ vận hành, thông số cài đặt, áp suất khí SF6, tuổi thọ tiếp điểm, số lần đóng cắt, quá trình hoạt động, lý lịch của Recloser; ….",
+    "Các thông số đo lường như: Dòng tải, điện thế, công suất biểu kiến, công suất phản kháng, sản lượng điện, công suất biểu kiến cực đại tuần, công suất phản kháng cực đại tuần, thời điểm công suất cực đại….",
+    "Cả ba câu trên đều đúng ."
+   ]
+  }
+ ]
+}
